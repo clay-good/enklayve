@@ -138,6 +138,8 @@ const VERDICTS: Record<string, string> = {
   MAX_AGE: "bound — a ceiling on a user-entered age",
   DEFAULT_BUDGET:
     "assumption — what the home budget starts filled in with, so the donut shows something on load rather than zeros. Chosen, and on the most-visited surface here.",
+  DEFAULT_GROWTH_RATE:
+    "assumption — the average annual return the home's growth projection opens on, 7% nominal for a broad U.S. stock index. The one editable figure on that surface, because unlike every tax number here it is a guess about the future rather than a rule anybody wrote down.",
   DEFAULT_CONFIG:
     "assumption — the guidance engine's own settings (the order of operations' thresholds). This site's modelling choices, not anybody's law.",
   EXAMPLE:

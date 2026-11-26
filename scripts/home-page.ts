@@ -16,7 +16,7 @@
  * gets that far, and it costs nothing either way.
  */
 import { TILES } from "../src/tiles/registry";
-import { HOME_TITLE, CATALOG_SUMMARY } from "../src/ui/seo";
+import { HOME_TITLE, CATALOG_SUMMARY, HERO_TITLE, HERO_SUB } from "../src/ui/seo";
 import { escapeHtml, TOOL_COUNT, HUB_COUNT } from "./tools-index";
 import { SITE_ORIGIN } from "./sitemap";
 import { toolPageUrl } from "./tool-pages";
@@ -88,33 +88,65 @@ export function renderHomeHead(): string {
 }
 
 /**
- * The crawlable, no-JavaScript home: what the site is, what it costs, and every
- * topic area by name with the calculators it holds, each linking to a real
- * static page. The shell replaces it the moment it boots.
+ * The crawlable, no-JavaScript home — and the first screen a person sees.
+ *
+ * This markup used to be a *different page* than the one the app renders: its
+ * own `<h1>`, its own paragraphs, and a bulleted list of all thirteen areas,
+ * all of it swapped out wholesale the moment the bundle executed. The CSS was
+ * loaded and the column was styled, so nothing was broken — but a first visit
+ * watched the front page rewrite itself, and a page that rewrites itself reads
+ * as a glitch rather than as a fast load. That was the whole of the "garbled
+ * text on first load" report.
+ *
+ * It now paints the app's own first screen — the same header, the same hero
+ * title and lede, from the same two strings in `src/ui/seo.ts` — so what the
+ * shell replaces is identical to what it replaces it with, and the swap is
+ * invisible above the fold. The crawlable catalog follows underneath, where it
+ * reads as a section of the page instead of as the page itself.
+ *
+ * The shell still replaces all of it on boot (`root.replaceChildren`), so this
+ * is a paint, not a hydration target: nothing here has to stay in sync with the
+ * app beyond the two hero strings, which are imported rather than copied.
  */
 export function renderHomeFallback(): string {
-  // Each area, not each calculator. All sixty-nine are named on /tools.html,
-  // which this links to and the sitemap lists — and naming them here too would
-  // cost about a kilobyte gzipped of a precached shell with four to spare.
+  // Each area, not each calculator. All of them are named on /tools.html, which
+  // this links to and the sitemap lists — naming them here too would cost about
+  // a kilobyte gzipped of a precached shell with little to spare.
   const areas = TILES.map(
     (hub) =>
-      `        <li><a href="/${toolPageUrl(hub.id)}">${escapeHtml(hub.title)}</a>: ` +
+      `          <li><a href="/${toolPageUrl(hub.id)}">${escapeHtml(hub.title)}</a>: ` +
       `${escapeHtml(hub.description)}</li>`,
   ).join("\n");
 
-  return `<div class="boot-fallback">
-      <h1>Free personal finance calculators that never send your data anywhere</h1>
-      <p>${escapeHtml(HOME_DESCRIPTION)}</p>
-      <p>${escapeHtml(CATALOG_SUMMARY)}</p>
-      <h2>${TOOL_COUNT} calculators, in ${HUB_COUNT} areas</h2>
-      <ul>
+  // The header and hero are the app's, markup for markup, so the boot swap is a
+  // no-op where the reader is looking. The catalog below carries the keyword
+  // heading the `<h1>` used to carry; the `<title>` and meta description, which
+  // are what a search result actually shows, are keyword-first either way.
+  return `<header class="app-header">
+      <a class="wordmark-link" href="/"
+        ><span class="wordmark">enklayve</span
+        ><span class="wordmark-tagline">personal finance</span></a
+      >
+    </header>
+    <main class="content">
+      <section class="hero">
+        <h1 class="hero-title">${escapeHtml(HERO_TITLE)}</h1>
+        <p class="hero-sub">${escapeHtml(HERO_SUB)}</p>
+      </section>
+      <section class="boot-fallback">
+        <h2>Free personal finance calculators that never send your data anywhere</h2>
+        <p>${escapeHtml(HOME_DESCRIPTION)}</p>
+        <p>${escapeHtml(CATALOG_SUMMARY)}</p>
+        <h2>${TOOL_COUNT} calculators, in ${HUB_COUNT} areas</h2>
+        <ul>
 ${areas}
-      </ul>
-      <p><a href="/tools">See all ${TOOL_COUNT} calculators →</a> ·
-        <a href="/states">Take-home pay by state →</a> ·
-        <a href="/guides/anti-budget">The anti-budget →</a> ·
-        <a href="/about">Why enklayve is free and private →</a></p>
-    </div>`;
+        </ul>
+        <p><a href="/tools">See all ${TOOL_COUNT} calculators →</a> ·
+          <a href="/states">Take-home pay by state →</a> ·
+          <a href="/guides">Guides: what to do, in order →</a> ·
+          <a href="/about">Why enklayve is free and private →</a></p>
+      </section>
+    </main>`;
 }
 
 /** Inject both blocks into the index.html source. */

@@ -220,3 +220,92 @@ describe("the home budget and My Situation", () => {
     expect(profile.get("county")).toBe("");
   });
 });
+
+/**
+ * The growth projection under the budget.
+ *
+ * It is the one place on the home that multiplies the reader's own figures out
+ * to a date, which makes it the one place a quiet arithmetic mistake would be
+ * both invisible and persuasive. The three things that can go wrong are all
+ * here: it has to read the investing rows rather than the whole budget, it has
+ * to restate them monthly whatever the pay frequency (a reader paid weekly who
+ * invests $200 a pay is not investing $200 a month), and it must not invent a
+ * starting balance the budget never asked for.
+ */
+describe("the home budget's growth projection", () => {
+  const growthValues = (root: HTMLElement): string[] =>
+    [...root.querySelectorAll(".home-growth__value")].map((e) => e.textContent ?? "");
+  const lede = (root: HTMLElement): string =>
+    root.querySelector(".home-growth__lede")?.textContent ?? "";
+
+  it("projects only what the investing rows hold, not the whole budget", () => {
+    const root = mountHome(new SituationStore());
+
+    type(input(root, "Retirement investments"), 500);
+    type(input(root, "Brokerage"), 200);
+    // Living expenses are not investments, and raising one must not move the
+    // projection a dollar.
+    const before = growthValues(root);
+    type(input(root, "Housing"), 4_000);
+    expect(growthValues(root)).toEqual(before);
+
+    expect(lede(root)).toContain("$700 a month");
+  });
+
+  it("is the compound-growth engine's own answer, contributed from zero", () => {
+    const root = mountHome(new SituationStore());
+    type(input(root, "Retirement investments"), 700);
+    type(input(root, "Brokerage"), 0);
+
+    // $700 a month for ten years at 7%, compounded monthly, contributions at
+    // period end: 700 × ((1.0058333…^120 − 1) / 0.0058333…).
+    const r = 0.07 / 12;
+    const expected = Math.round(700 * ((Math.pow(1 + r, 120) - 1) / r));
+    expect(growthValues(root)[0]).toBe(
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(expected),
+    );
+
+    // Contributed, not projected: thirty years of $700 and not a dollar of
+    // assumed starting balance.
+    const basis = [...root.querySelectorAll(".home-growth__basis")].map((e) => e.textContent ?? "");
+    expect(basis[2]).toContain("$252,000");
+  });
+
+  it("restates a weekly investor's contributions monthly", () => {
+    const root = mountHome(new SituationStore());
+    type(input(root, "Retirement investments"), 200);
+    type(input(root, "Brokerage"), 0);
+    expect(lede(root)).toContain("$200 a month");
+
+    // The same $200 a week is $867 a month, not $200.
+    choose(select(root, "How often you're paid"), "weekly");
+    expect(lede(root)).toContain("$867 a month");
+  });
+
+  it("asks for the investing rows rather than showing a projection of nothing", () => {
+    const root = mountHome(new SituationStore());
+    type(input(root, "Retirement investments"), 0);
+    type(input(root, "Brokerage"), 0);
+    expect(lede(root)).toContain("Fill in the investing rows above");
+    expect(
+      [...root.querySelectorAll(".home-growth__basis")].every((e) => e.textContent === ""),
+    ).toBe(true);
+  });
+
+  it("will not compound a rate it would be dishonest to show", () => {
+    const root = mountHome(new SituationStore());
+    type(input(root, "Retirement investments"), 500);
+    const rate = input(root, "Assumed average annual return, percent");
+    expect(rate.getAttribute("max")).toBe("15");
+
+    type(rate, 40);
+    expect(lede(root)).toContain("at 15% a year");
+
+    type(rate, -5);
+    expect(lede(root)).toContain("at 0% a year");
+  });
+});

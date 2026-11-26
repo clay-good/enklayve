@@ -747,8 +747,27 @@ export function checkTierDeclared(tiles: AuditTile[], legacy: readonly string[])
  * 326.6, and a budget set from the local reading is the mistake the paragraphs
  * below spent three raises learning. That leaves 1.4 kB free in CI, which is
  * tighter than any new work should assume: the next tool pays for itself.
+ *
+ * And to 332 on 2026-11-26, by the owner, for two changes to the home. The
+ * paragraph above said the next tool would pay for itself and this is the bill:
+ * 1.0 kB, measured, for the growth projection under the budget (its markup, its
+ * three cards and the honesty note beneath them) and for the static first paint
+ * in index.html now carrying the app's own header and hero.
+ *
+ * The second of those is the reason a trim was not taken instead. That markup
+ * exists so a first visit stops watching the front page rewrite itself, and the
+ * only kilobyte available to cut was the thirteen topic-area descriptions in the
+ * same block — the crawlable catalog, which is the one thing on the page a
+ * search engine reads without running JavaScript. Trading indexable prose for
+ * 1 kB on a 328 kB shell is the wrong way round.
+ *
+ * 332 rather than 329 deliberately. The last three raises each took exactly the
+ * kilobyte in front of them and handed the next change the same wall; four
+ * leaves about 3.2 kB free in CI, which is a ceiling with room under it rather
+ * than a number that tracks the build. Nothing lazy was available here: both
+ * additions are on the home, which is the page the shell exists to paint.
  */
-export const SHELL_GZIP_BUDGET_KB = 328;
+export const SHELL_GZIP_BUDGET_KB = 332;
 
 /**
  * The headroom this gate needs to be measuring the shell rather than the runner.

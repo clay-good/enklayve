@@ -870,7 +870,14 @@ describe("checkBundleBudget", () => {
     // because MIN_HEADROOM_KB wants a kilobyte clear of CI's 326.6. The
     // docstring records the measurement and the alternatives that were weighed
     // and rejected; the next tool argues against 328.
-    expect(SHELL_GZIP_BUDGET_KB).toBe(328);
+    //
+    // And to 332 on 2026-11-26, by the owner, for the growth projection under
+    // the home budget and for the static first paint carrying the app's own
+    // header and hero (1.0 kB measured, together). Four rather than one: the
+    // three raises above each took the kilobyte in front of them and left the
+    // next change at the same wall, and the only trim available was the
+    // crawlable catalog in the very block that fixed the first paint.
+    expect(SHELL_GZIP_BUDGET_KB).toBe(332);
   });
 });
 

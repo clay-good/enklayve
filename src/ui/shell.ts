@@ -15,11 +15,12 @@ import { applyStoredPreferences } from "./theme";
 import { el, clear, option } from "./dom";
 import { tileHowResources } from "./explainer";
 import { evaluateTaxes, type TaxInput } from "../engine/tax";
+import { compoundGrowth } from "../engine/finance";
 import type { FilingStatus, Jurisdiction } from "../data/schemas";
 import { FPL_KEYED_PROGRAMS, loadBundledData, type BundledData } from "../data/browser";
 import { type TileContext, type TileDefinition } from "../tiles/types";
 import { getTile, TILES, SUB_TOOLS } from "../tiles/registry";
-import { HOME_TITLE, CATALOG_SUMMARY } from "./seo";
+import { HOME_TITLE, CATALOG_SUMMARY, HERO_TITLE, HERO_SUB } from "./seo";
 import { ABOUT_LEDE, ABOUT_POINTS, WHERE_IT_WORKS, US_RESOURCES } from "./aboutCopy";
 import { ANTI_BUDGET_TITLE, ANTI_BUDGET_SECTIONS } from "./guideCopy";
 import { SituationStore } from "../profile/situation";
@@ -158,6 +159,24 @@ const BUDGET_SPEND_ROWS: { key: string; label: string }[] = [
   { key: "other", label: "All other expenses" },
 ];
 
+/**
+ * The horizons the home's growth projection shows.
+ *
+ * Three, not a slider: the point is the shape of the curve, which a reader sees
+ * at a glance from ten / twenty / thirty and does not see while dragging.
+ */
+const GROWTH_YEARS = [10, 20, 30] as const;
+
+/**
+ * The assumed average annual return the projection opens on, as a percent.
+ *
+ * 7% is the long-run nominal figure for a broad U.S. stock index, and it is the
+ * number the index-fund literature this site agrees with uses. It is an
+ * assumption, not a rule from a statute, so unlike every tax figure here it is
+ * editable and labelled as an assumption rather than cited.
+ */
+const DEFAULT_GROWTH_RATE = 7;
+
 /** The two investing lines that count toward your investment rate. */
 const BUDGET_INVEST_ROWS: { key: string; label: string }[] = [
   { key: "retirement", label: "Retirement investments" },
@@ -272,7 +291,11 @@ const DEFAULT_BUDGET = {
  * the inference this project refuses. Nothing is written on mount — only an
  * edit writes, so the built-in defaults never become a claim about the reader.
  */
-function homeBudgetWidget(data: BundledData | null, profile: SituationStore | null): HTMLElement {
+function homeBudgetWidget(
+  data: BundledData | null,
+  profile: SituationStore | null,
+  navigate: NavigateFn,
+): HTMLElement {
   const fmt0 = (n: number): string =>
     new Intl.NumberFormat("en-US", {
       style: "currency",
@@ -391,6 +414,20 @@ function homeBudgetWidget(data: BundledData | null, profile: SituationStore | nu
   const taxesValue = el("span", { class: "home-budget__derived-value" });
   const incomeHint = el("p", { class: "home-budget__hint" });
 
+  /**
+   * The assumed average annual return behind the growth projection below the
+   * budget, as a percent. Editable, because it is the one number on this page
+   * that nobody can look up: the tax figures come from statute and are cited,
+   * this one is a guess about the future and is labelled as one.
+   */
+  let growthRate = DEFAULT_GROWTH_RATE;
+  // Built once and refilled, rather than rebuilt: the rate field lives inside
+  // this block, and a block that is cleared and re-rendered on every keystroke
+  // takes the caret out of the field the reader is typing in.
+  const growthLede = el("p", { class: "home-growth__lede" });
+  const growthValues = GROWTH_YEARS.map(() => el("span", { class: "home-growth__value" }));
+  const growthBasis = GROWTH_YEARS.map(() => el("span", { class: "home-growth__basis" }));
+
   const refreshChrome = (): void => {
     // The annualized-income caption: the same money, restated, for context.
     const annual = annualIncome();
@@ -487,6 +524,7 @@ function homeBudgetWidget(data: BundledData | null, profile: SituationStore | nu
       status,
       stats,
     );
+    renderGrowth();
   };
 
   /**
@@ -504,6 +542,48 @@ function homeBudgetWidget(data: BundledData | null, profile: SituationStore | nu
   const monthlyExpenses = (): number => {
     const perPeriod = BUDGET_SPEND_ROWS.reduce((t, r) => t + Math.max(0, spend[r.key] ?? 0), 0);
     return Math.round((perPeriod * periodsFor(freq)) / 12);
+  };
+
+  /** The two investing rows, restated monthly whatever the pay frequency. */
+  const monthlyInvest = (): number => {
+    const perPeriod = BUDGET_INVEST_ROWS.reduce((t, r) => t + Math.max(0, invest[r.key] ?? 0), 0);
+    return (perPeriod * periodsFor(freq)) / 12;
+  };
+
+  /**
+   * The growth projection: where the money on the "Investing" rows above could
+   * reach if it keeps going in at the assumed rate.
+   *
+   * The budget already tells a reader what share of their pay they invest. A
+   * percentage is a judgement nobody can picture, though — "15%" means nothing
+   * until it is a number of dollars at a date. This turns the same two rows the
+   * reader just filled in into that number, at three horizons, with the amount
+   * they actually contributed shown underneath each one so the growth half is
+   * visible rather than implied.
+   *
+   * It starts from nothing on purpose. The budget has no field for what is
+   * already invested and this will not invent one: a projection that quietly
+   * assumed a balance would be answering about a household the reader never
+   * described. The full calculator in Investing takes a starting balance.
+   */
+  const renderGrowth = (): void => {
+    const monthly = monthlyInvest();
+    growthLede.textContent =
+      monthly > 0
+        ? `Putting ${fmt0(monthly)} a month in, starting from nothing today, at ${growthRate}% a year:`
+        : "Fill in the investing rows above and this shows where that money could reach.";
+    GROWTH_YEARS.forEach((years, i) => {
+      const { futureValue, totalContributed } = compoundGrowth({
+        principal: 0,
+        contribution: monthly,
+        annualRate: growthRate / 100,
+        years,
+        periodsPerYear: 12,
+      });
+      growthValues[i]!.textContent = fmt0(futureValue.toNumber());
+      growthBasis[i]!.textContent =
+        monthly > 0 ? `${fmt0(totalContributed.toNumber())} of that is money you put in` : "";
+    });
   };
 
   /**
@@ -737,6 +817,84 @@ function homeBudgetWidget(data: BundledData | null, profile: SituationStore | nu
     ),
   );
 
+  /**
+   * The assumed-return field. Capped at 15% rather than left open: this is a
+   * projection a stranger will read as a promise, and a page that will happily
+   * compound 40% a year is not a page that can also claim to show honest math.
+   */
+  const rateInput = el("input", {
+    type: "number",
+    min: 0,
+    max: 15,
+    step: 0.5,
+    value: growthRate,
+    attrs: { inputmode: "decimal", "aria-label": "Assumed average annual return, percent" },
+    on: {
+      input: (e) => {
+        const raw = Number((e.target as HTMLInputElement).value);
+        growthRate = Math.min(15, Math.max(0, Number.isFinite(raw) ? raw : 0));
+        renderGrowth();
+      },
+    },
+  });
+
+  const growthSection = el(
+    "section",
+    { class: "home-growth" },
+    el("h3", { class: "home-growth__title", text: "Where that money could grow" }),
+    growthLede,
+    el(
+      "div",
+      { class: "home-growth__cards" },
+      ...GROWTH_YEARS.map((years, i) =>
+        el(
+          "div",
+          { class: "home-growth__card" },
+          el("span", { class: "home-growth__horizon", text: `In ${years} years` }),
+          growthValues[i]!,
+          growthBasis[i]!,
+        ),
+      ),
+    ),
+    el(
+      "label",
+      { class: "home-growth__rate" },
+      el("span", { class: "home-growth__rate-label", text: "Assumed average return" }),
+      el(
+        "span",
+        { class: "home-growth__rate-field" },
+        rateInput,
+        el("span", {
+          class: "home-growth__rate-unit",
+          attrs: { "aria-hidden": "true" },
+          text: "%",
+        }),
+      ),
+    ),
+    // Said plainly, because the number above is the most persuasive thing on
+    // the page and the least certain. Every other figure here comes from a rule
+    // we can cite; this one is arithmetic on a guess.
+    el("p", {
+      class: "home-growth__note",
+      text: "This is arithmetic, not a forecast. It assumes the same average return every single year, with everything reinvested, and it ignores taxes and fees. Real markets do not hand anyone the average in a given year. These are also future dollars: with inflation near 3% a year they buy noticeably less then than the same figure would buy today. Nobody here is telling you what to buy.",
+    }),
+    el(
+      "p",
+      { class: "home-growth__more" },
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn--ghost",
+          on: {
+            click: () => navigate("investing", new URLSearchParams({ tool: "compound-growth" })),
+          },
+        },
+        "Add a starting balance and set your own rate →",
+      ),
+    ),
+  );
+
   const section = el(
     "section",
     { class: "home-budget" },
@@ -746,6 +904,7 @@ function homeBudgetWidget(data: BundledData | null, profile: SituationStore | nu
       text: "Enter your income and where it goes. We estimate your taxes with the same engine as the Take-Home tool, then show what you invest and what's left. Give every dollar a job until what's left to assign reaches zero.",
     }),
     el("div", { class: "home-budget__grid" }, controls, viz),
+    growthSection,
   );
 
   // The remembered county, through the shared seeding rule: only a state that
@@ -792,14 +951,16 @@ function renderHome(
   const hero = el(
     "section",
     { class: "hero" },
-    el("h1", { class: "hero-title", text: "Your money, made simple." }),
-    el("p", {
-      class: "hero-sub",
-      text: "Your real take-home pay, the taxes you owe, the benefits you might be missing, and your next smart move. Free forever, truly private, and every number shows its math, computed right here on your device, never uploaded.",
-    }),
+    el("h1", { class: "hero-title", text: HERO_TITLE }),
+    el("p", { class: "hero-sub", text: HERO_SUB }),
   );
 
-  container.append(hero, readoutDropzone(navigate), homeBudgetWidget(data, profile), budgetWhy());
+  container.append(
+    hero,
+    readoutDropzone(navigate),
+    homeBudgetWidget(data, profile, navigate),
+    budgetWhy(),
+  );
 }
 
 /**

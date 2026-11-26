@@ -465,6 +465,15 @@ const NOT_A_RATE: Record<string, Record<string, string>> = {
   },
   "tiles/acaPtc.ts": { "100%": "the poverty line itself, which is 100% by definition" },
   "tiles/fpl.ts": { "100%": "the poverty line itself, which is what this tile computes" },
+  "ui/shell.ts": {
+    // The home's growth projection warns that its figures are future dollars.
+    // Nothing computes with this: the projection has no inflation input and
+    // deliberately does not get one — a second assumption stacked on the return
+    // assumption would make the number look more considered than it is. It is
+    // named as "near 3%" for that reason, and the Inflation tool in Investing is
+    // where a reader who wants the arithmetic goes.
+    "3%": "a long-run inflation figure, named as approximate in the projection's honesty note; no calculation uses it",
+  },
   "tiles/balanceTransfer.ts": {
     "0%": "the intro APR a card advertises, which the reader enters",
     "3%": "a typical transfer fee, named as typical",

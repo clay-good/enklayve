@@ -32,3 +32,25 @@ export const CATALOG_SUMMARY =
   "capital gains, retirement and Social Security, mortgages and debt payoff, budgeting, " +
   "home buying, insurance, benefits and credits you may be owed, and what to do when a " +
   "month does not close. No account, no ads, no upload.";
+
+/**
+ * The home's hero, shared by the app and the build.
+ *
+ * The static shell in `index.html` used to paint a *different page* than the one
+ * the app renders a moment later: an `<h1>` about free calculators, two
+ * paragraphs, and a bulleted list of every topic area, all replaced wholesale
+ * the instant the bundle executed. Nothing was broken and nothing was unstyled,
+ * but a first visit watched the front page rewrite itself, which reads as a
+ * glitch rather than as a fast load.
+ *
+ * Both renderers now paint the same first screen from these two strings, so the
+ * swap below them is invisible: the headline a reader sees at 200 ms is the
+ * headline still there at 2 s.
+ */
+export const HERO_TITLE = "Your money, made simple.";
+
+/** The line under the hero title. Shared for the same reason as {@link HERO_TITLE}. */
+export const HERO_SUB =
+  "Your real take-home pay, the taxes you owe, the benefits you might be missing, " +
+  "and your next smart move. Free forever, truly private, and every number shows " +
+  "its math, computed right here on your device, never uploaded.";
