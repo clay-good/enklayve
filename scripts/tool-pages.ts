@@ -48,42 +48,148 @@ export function toolPageUrl(id: string): string {
  * roll with the data rather than with someone's memory.
  */
 const SEARCH_NAMES: Record<string, string> = {
+  // --- Paycheck & Taxes ---
   "take-home": "Take-Home Pay Calculator {year}",
   w4: "W-4 Withholding Calculator {year}",
   "hourly-salary": "Hourly to Salary Calculator",
   "federal-income-tax": "Federal Income Tax Calculator {year}",
   "filing-jointly-vs-separately": "Married Filing Jointly vs Separately Calculator",
   "marginal-explorer": "Marginal Tax Rate Calculator {year}",
+  // "Paycheck Optimizer" is our name for it. What people type is the thing they
+  // want to know: what putting more into the 401(k) does to the paycheck.
+  "paycheck-optimizer": "401(k) Paycheck Impact Calculator",
   "amt-screener": "AMT Calculator {year}",
   "gift-tax": "Gift Tax Calculator {year}",
+
+  // --- Self-Employed & 1099 ---
   "self-employment-tax": "Self-Employment Tax Calculator {year}",
   "quarterly-taxes": "Quarterly Estimated Tax Calculator {year}",
   "freelance-rate": "Freelance Rate Calculator",
   "contract-vs-salary": "1099 vs W-2 Calculator",
+  "se-retirement": "SEP-IRA vs Solo 401(k) Calculator {year}",
+
+  // --- Investing ---
   "capital-gains": "Capital Gains Tax Calculator {year}",
+  "cost-basis": "Cost Basis Calculator (FIFO and Specific ID)",
+  "tax-loss-harvesting": "Tax-Loss Harvesting Calculator",
+  // The tax this computes has a name, and it is not "child tax". IRC §1(g) is
+  // the kiddie tax, and "Child Tax Estimator" both missed that search and
+  // collided with the Child Tax Credit two hubs away, which is a different
+  // thing entirely and is what a reader typing "child tax" is usually after.
+  "child-tax": "Kiddie Tax Calculator {year}",
   "compound-growth": "Compound Interest Calculator",
+  "trump-account": "Trump Account Calculator (Child Savings)",
   "savings-bond": "I Bond Calculator",
   inflation: "Inflation Calculator (CPI)",
+
+  // --- Retirement ---
   "retirement-optimizer": "401(k) and IRA Contribution Calculator {year}",
+  "roth-ladder": "Roth Conversion Ladder Calculator",
+  "backdoor-roth": "Backdoor Roth Calculator",
+  "ira-deduction": "IRA Deduction Calculator {year}",
   rmd: "RMD Calculator {year}",
+  "retirement-drawdown": "Retirement Withdrawal Calculator",
+  "retirement-cash-out": "401(k) Early Withdrawal Penalty Calculator",
+  "social-security": "Social Security Break-Even Calculator",
   "social-security-tax": "Social Security Taxable Benefits Calculator",
+  // "Downshift Point" is the calm name for a thing the internet already named.
+  // Nobody searches it; "coast FIRE calculator" is searched a great deal.
+  downshift: "Coast FIRE Calculator",
+
+  // --- Medicare & Later Life ---
   "medicare-irmaa": "Medicare IRMAA Calculator {year}",
+  "medicare-penalties": "Medicare Late Enrollment Penalty Calculator",
+  "hsa-medicare-timing": "HSA and Medicare Enrollment Calculator",
+  "ss-earnings-test": "Social Security Earnings Test Calculator {year}",
+  "ss-spousal-survivor": "Social Security Spousal and Survivor Benefits Calculator",
+  "ssi-estimate": "SSI Benefit Calculator {year}",
+  "medicare-savings": "Medicare Savings Program Eligibility Checker {year}",
+
+  // --- Borrowing & Debt ---
+  "debt-freedom": "Debt Payoff Calculator (Snowball vs Avalanche)",
   "loan-amortization": "Mortgage & Loan Amortization Calculator",
-  "debt-freedom": "Debt Payoff Calculator",
+  refinance: "Refinance Break-Even Calculator",
+  "auto-loan": "Auto Loan Calculator",
+  "balance-transfer": "Balance Transfer Calculator",
+  // The Planner's twin, kept apart by the search it answers rather than by the
+  // name it wears. Both compute a payoff date and the Planner subsumes it
+  // feature for feature, so what justifies two pages is that "debt payoff
+  // calculator" and "debt-free date calculator" are two different queries: one
+  // wants a strategy to compare, the other wants a date. The in-app pair is
+  // still arguably one tool too many, and docs/specs/SPEC.md §5.2 records the
+  // decision to keep it standalone.
+  "freedom-date": "Debt-Free Date Calculator",
   "student-loan-payment": "Student Loan Payment Calculator",
+
+  // --- Budgeting & Cash Flow ---
   "spending-plan": "50/30/20 Budget Calculator",
+  "cash-flow": "Monthly Cash Flow Calculator",
+  // A sinking fund is the mechanism; "how much do I save a month to hit this
+  // by then" is the question, and savings-goal is how it is asked.
+  "sinking-fund": "Savings Goal Calculator",
+
+  // --- Home & Big Purchases ---
   "home-affordability": "Home Affordability Calculator",
+  "rent-vs-buy": "Rent vs Buy Calculator",
+  "pmi-end-date": "PMI Removal Date Calculator",
+  "home-sale-gain": "Home Sale Capital Gains Tax Calculator {year}",
+  "college-cost": "College Savings Calculator",
+
+  // --- Insurance & Protection ---
+  "health-plan": "Health Insurance Plan Comparison Calculator (HDHP vs PPO)",
+  "cobra-vs-marketplace": "COBRA vs Marketplace Cost Calculator",
+  "eob-checker": "Medical Bill and EOB Checker",
   "life-insurance": "Life Insurance Needs Calculator",
+  "disability-insurance": "Disability Insurance Needs Calculator",
+  "umbrella-liability": "Umbrella Insurance Coverage Calculator",
+  // Not a calculator, and calling it one would be the kind of small dishonesty
+  // this site is meant not to commit.
+  "estate-checklist": "Estate Planning and Beneficiary Checklist",
+
+  // --- Benefits & Aid ---
+  screener: "Benefits Eligibility Checker {year}",
+  fpl: "Federal Poverty Level Calculator {year}",
   eitc: "EITC Calculator {year}",
   ctc: "Child Tax Credit Calculator {year}",
-  "aca-ptc": "ACA Premium Tax Credit Calculator {year}",
-  fpl: "Federal Poverty Level Calculator {year}",
+  "aca-ptc": "ACA Subsidy Calculator {year}",
+  "savers-credit": "Saver's Credit Calculator {year}",
+  "dependent-care": "Dependent Care FSA vs Tax Credit Calculator {year}",
+  snap: "SNAP Eligibility Calculator {year}",
+  medicaid: "Medicaid Eligibility Calculator {year}",
   "fafsa-sai": "FAFSA Student Aid Index Calculator",
+  pell: "Pell Grant Calculator",
+  "education-credits": "AOTC vs Lifetime Learning Credit Calculator {year}",
+
+  // --- Benefit Cliffs ---
+  "cliff-explorer": "Benefits Cliff Calculator",
+  "marginal-reality": "True Marginal Rate Calculator (With Benefit Losses)",
+  "second-income": "Second Income Calculator (Is Going Back to Work Worth It?)",
+
+  // --- When Money Is Tight ---
+  "bill-triage": "Which Bills to Pay First",
+  "life-events": "Life-Event Money Checklists",
+  "enrollment-windows": "Benefit Enrollment and Appeal Deadlines",
   "ui-estimator": "Unemployment Benefits Calculator",
-  // Hubs, whose page lists the calculators it holds.
+  garnishment: "Wage Garnishment Calculator",
+  "charity-care": "Hospital Financial Assistance Eligibility Checker",
+  "free-filing": "Free Tax Filing Options {year}",
+
+  // --- Where You Stand ---
+  "peace-of-mind": "Net Worth and Emergency Fund Calculator",
+  sabbatical: "Career Break Savings Calculator",
+
+  // --- Hubs, whose page lists the calculators it holds ---
   "paycheck-taxes": "Paycheck & Tax Calculators {year}",
   "self-employed": "Self-Employed & 1099 Tax Calculators",
+  investing: "Investing & Capital Gains Calculators",
+  retirement: "Retirement Calculators {year}",
+  "medicare-later-life": "Medicare Cost Calculators {year}",
+  debt: "Loan, Mortgage & Debt Calculators",
+  "budget-cashflow": "Budget & Cash Flow Calculators",
+  "home-purchases": "Home Buying Calculators",
+  protection: "Insurance Needs Calculators",
   benefits: "Benefits & Aid Eligibility Calculators",
+  "benefit-cliffs": "Benefit Cliff Calculators",
   "when-money-is-tight": "Help When Money Is Tight",
   "where-you-stand": "Where You Stand: Financial Check-Up",
 };
@@ -91,6 +197,22 @@ const SEARCH_NAMES: Record<string, string> = {
 /** A title that already says what kind of tool it is needs no "Calculator". */
 const NAMES_ITS_KIND =
   /\b(calculator|checker|estimator|estimate|planner|screener|checklist|chooser|explorer|optimizer|picker|timeline|sequences|limits|windows|triage)\b|\?$/i;
+
+/**
+ * Every id that has a deliberate search name, for the test that holds this
+ * table against the registry.
+ *
+ * The table above is hand-kept, and a hand-kept list of what the code declares
+ * narrows silently: a tool added to the registry got a `<title>` from the
+ * fallback below without anybody deciding what it should rank for, and the one
+ * test on this was satisfied by any title containing the word "Calculator" —
+ * which the fallback produces by construction. So twenty-five pages went out
+ * under names from the app's own vocabulary rather than a searcher's: "Peace of
+ * Mind Calculator", "Downshift Point Calculator", "Bill Triage", and a kiddie
+ * tax filed under "Child Tax Estimator", one hub away from the Child Tax Credit
+ * it is not. The gate is coverage now, not shape.
+ */
+export const SEARCH_NAMED_IDS: ReadonlySet<string> = new Set(Object.keys(SEARCH_NAMES));
 
 /** The searchable name a tile's page leads its `<title>` with. */
 export function searchName(tile: TileDefinition, isHub: boolean): string {

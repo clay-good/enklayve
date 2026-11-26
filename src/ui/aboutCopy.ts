@@ -12,37 +12,55 @@
  * not.
  */
 
-/** The opening line of the page. */
+/**
+ * The opening line of the page.
+ *
+ * Rewritten 2026-11-26 for plainer words. The old version was not wrong, it was
+ * just written the way a company writes: "Almost all of them want your email,
+ * your data, your attention, or your money." Four abstractions in a row, and a
+ * reader has to assemble the picture themselves.
+ */
 export const ABOUT_LEDE =
-  "There are a thousand budgeting apps, tax calculators, and money coaches. Almost all of " +
-  "them want your email, your data, your attention, or your money. enklayve wants none of it. " +
-  "Here is what makes it different.";
+  "There are a thousand money apps and a hundred money gurus. Nearly all of them want " +
+  "something from you first: your email, your data, or a subscription. This one wants " +
+  "nothing. Here is what that buys you.";
 
-/** The six claims the site makes for itself. */
+/**
+ * The six claims the site makes for itself.
+ *
+ * Shortened and de-jargoned 2026-11-26. "Deterministic", "reproducible from
+ * public data" and "dark patterns" are all precise and all industry words; the
+ * page they sit on is read by somebody trying to work out whether their pay stub
+ * is safe here. Each claim now leads with the thing itself and explains second,
+ * in sentences short enough to read on a phone. Nothing was softened: every
+ * promise below is the same promise, and each is enforced somewhere — the
+ * privacy one by `connect-src 'none'` in worker/index.ts, which is a browser
+ * rule rather than a pledge.
+ */
 export const ABOUT_POINTS: { title: string; body: string }[] = [
   {
     title: "Free, forever",
-    body: "No accounts, no ads, no cookie banner, no upsell, no premium tier, ever. The finance celebrities sell this; we think knowing where you stand should be a public good, free for everyone.",
+    body: "No account. No ads. No cookie banner. No paid tier waiting behind the good part. The money celebrities charge for this; we think knowing where you stand should be free, the way a library is free.",
   },
   {
     title: "Truly private",
-    body: "Every number is computed on your device. There is no server to send your data to, so it cannot leak, be sold, or train anything. Your money stays yours.",
+    body: "Your numbers never leave your device, because there is nowhere for them to go. This site is not allowed to send data anywhere — the browser itself blocks it. So nothing here can leak, be sold, or be fed to a model.",
   },
   {
     title: "Shows its work",
-    body: "Every figure shows the exact math and links the public rule behind it. You never have to trust a personality. You can verify it yourself, down to the citation.",
+    body: "Every figure comes with the arithmetic and a link to the actual law or table it follows. You never have to trust a personality, or us. You can check it yourself.",
   },
   {
     title: "Genuinely useful",
-    body: "Your real take-home pay, federal and state taxes, the benefits and credits you may be owed, debt payoff, and your next right step, all in one calm place.",
+    body: "What you really take home, what you owe, the credits and benefits you may be missing, how fast your debt clears, and what to do next. One calm place instead of nine browser tabs.",
   },
   {
-    title: "No dark patterns",
-    body: "No streaks, no guilt, no fear-of-missing-out, no notifications begging you back. It respects your time and never tries to manipulate you. Just answers.",
+    title: "No tricks",
+    body: "No streaks, no guilt, no countdowns, no notifications nagging you back. Nothing here is built to keep you here. Get your answer and go live your life.",
   },
   {
     title: "Built to last",
-    body: "Open source, deterministic, and reproducible from public data. It works offline, installs like an app, and will still give the same honest answer years from now.",
+    body: "The code is open and the numbers come from public sources anyone can look up. It works with the internet off, installs like an app, and will give the same honest answer years from now.",
   },
 ];
 

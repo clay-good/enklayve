@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import {
   renderToolPage,
   searchName,
+  SEARCH_NAMED_IDS,
   toolPages,
   toolPagePath,
   toolPageUrl,
@@ -354,14 +355,58 @@ describe("a tool whose explanation loads on demand still has it on its crawl pag
  * neither loses that query to one that does.
  */
 describe("tool page titles carry the search", () => {
-  it("names the kind of tool, and the most-searched carry the tax year", () => {
+  it("either names the kind of tool or was renamed away from the app's own words", () => {
+    // The original rule here was the first half alone, and it could not fail:
+    // the fallback in `searchName` appends "Calculator" to the in-app title, so
+    // every page satisfied it by construction while carrying a name out of this
+    // product's vocabulary rather than a searcher's.
+    //
+    // The second half is what gives it teeth. A page may skip the kind-word —
+    // "Which Bills to Pay First" and "Free Tax Filing Options" are things
+    // people type, and neither is a calculator — but only by having been
+    // deliberately worded for search, which means not simply repeating the
+    // title the tool wears in the app. A search name identical to the in-app
+    // name is the failure this is looking for: it is what "Peace of Mind
+    // Calculator" was.
+    const NAMES_KIND =
+      /calculator|checker|estimat|planner|screener|checklist|chooser|explorer|optimizer|picker|timeline|sequences|limits|windows|triage|deadlines|options|\?$/i;
+    const lazy: string[] = [];
     for (const { tile } of SUB_TOOLS) {
-      expect(searchName(tile, false), tile.id).toMatch(
-        /calculator|checker|estimat|planner|screener|checklist|chooser|explorer|optimizer|picker|timeline|sequences|limits|windows|triage|\?$/i,
-      );
+      const name = searchName(tile, false);
+      if (!NAMES_KIND.test(name) && name === tile.title) lazy.push(tile.id);
     }
+    expect(
+      lazy,
+      "give these a search name rather than the in-app title: what would someone type?",
+    ).toEqual([]);
     const takeHome = SUB_TOOLS.find((s) => s.tile.id === "take-home")!.tile;
     expect(searchName(takeHome, false)).toBe(`Take-Home Pay Calculator ${TAX_YEAR}`);
+  });
+
+  /**
+   * The assertion above is satisfied by the fallback, which appends the word
+   * "Calculator" to whatever the tool is called in the app. That is why it
+   * never reported anything: a title is "search-shaped" by construction the
+   * moment it ends in Calculator, whether or not a single person has ever typed
+   * it. Twenty-five pages shipped that way — "Peace of Mind Calculator",
+   * "Downshift Point Calculator", "Sinking Fund Planner" — each a fine name
+   * inside the product and none of them a query.
+   *
+   * Shape cannot be tested for, so coverage is tested for instead: every tile,
+   * hub and sub-tool alike, must appear in SEARCH_NAMES with a name somebody
+   * chose. A new calculator fails here until its search name is decided, which
+   * is the moment to decide it.
+   */
+  it("gives every tool and hub a search name somebody chose", () => {
+    const missing = [...TILES.map((t) => t.id), ...SUB_TOOLS.map(({ tile }) => tile.id)].filter(
+      (id) => !SEARCH_NAMED_IDS.has(id),
+    );
+    expect(
+      missing,
+      "add an entry to SEARCH_NAMES in scripts/tool-pages.ts: what would someone type into " +
+        "Google to look for this? The fallback appends 'Calculator' to the in-app name, which " +
+        "is a title, not a search",
+    ).toEqual([]);
   });
 });
 
