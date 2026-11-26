@@ -2739,6 +2739,10 @@ body {
 .hub-story__watch strong {
   color: var(--enk-primary-strong);
 }
+.hub-story__more {
+  margin: 0.8rem 0 0;
+  font-size: 0.92rem;
+}
 
 /* --- Hub segmented control: switch calculators within one topic tile -------- */
 .segmented {

@@ -235,6 +235,7 @@ const EXTRA_STYLE = `
       .covers { color: #5b5570; font-size: 0.9rem; margin: 0.25rem 0 0; }
       .story-lede { margin: 1rem 0 0; }
       .story-path { margin: 0.5rem 0 0; color: #5b5570; font-size: 0.9rem; }
+      .story-more { margin: 0.75rem 0 0; }
       .story-order { padding-left: 1.3rem; margin: 0.4rem 0 0; }
       .story-order li { padding: 0.3rem 0; }
       .story-watch {
@@ -302,7 +303,11 @@ function hubStory(tileId: string): string {
     (steps
       ? `    <h2>Where to start</h2>\n    <ol class="story-order">\n${steps}\n    </ol>\n`
       : "") +
-    `    <p class="story-watch"><strong>Worth knowing.</strong> ${escapeHtml(narrative.watchOut)}</p>\n`
+    `    <p class="story-watch"><strong>Worth knowing.</strong> ${escapeHtml(narrative.watchOut)}</p>\n` +
+    (narrative.guide
+      ? `    <p class="story-more"><a href="/guides/${encodeURIComponent(narrative.guide.slug)}">` +
+        `Read the guide: ${escapeHtml(narrative.guide.label)} →</a></p>\n`
+      : "")
   );
 }
 

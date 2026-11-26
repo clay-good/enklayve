@@ -26,6 +26,7 @@ A verifiable snapshot — every figure here is reproducible from the repo, not m
 | Metric | Value | Where to check |
 |---|---|---|
 | Deterministic calculators | **84** in **13 topic hubs**, plus the on-home anti-budget | [`src/tiles/registry.ts`](../src/tiles/registry.ts) |
+| Narrative layer | a lede, an ordered path and a named warning for each of the **13** areas, a reason-it-matters note on each calculator's page, and **6** guides arguing the site's positions at length | [`src/tiles/hubNarrative.ts`](../src/tiles/hubNarrative.ts), [`scripts/tool-narrative.ts`](../scripts/tool-narrative.ts), [`scripts/guides.ts`](../scripts/guides.ts) |
 | Tax jurisdictions | **51 — every one of the 50 states + DC** (41 income-tax states + DC + 9 no-income-tax) | [`data/state-*-income-tax-*.json`](../data) |
 | Cited dataset shards | **116**, each with a sibling `.sha256` + manifest entry — the file, its sibling, and the manifest are checked to agree three ways; every `sourceDocument` ≤160 chars (audit-enforced) | [`data/manifest.json`](../data/manifest.json) |
 | Tests | unit/golden across **179** files, **+101** Playwright e2e | `npm run test` / `npm run test:e2e` |

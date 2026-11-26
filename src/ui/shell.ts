@@ -85,6 +85,13 @@ function buildFooter(navigate: (id: string | null) => void): HTMLElement {
     on: { click: () => navigate("all-tools") },
   });
 
+  // The guides are static pages the build emits, so this is a real navigation
+  // rather than a fragment route — and it is in the same tab, because they are
+  // ours. Until now nothing inside the app linked to them at all: six pages
+  // arguing the site's whole position on money were reachable from the sitemap,
+  // from each other, and from the no-JavaScript home that only a crawler sees.
+  const guidesLink = el("a", { class: "footer-btn", href: "/guides" }, "Guides");
+
   return el(
     "footer",
     { class: "app-footer" },
@@ -96,6 +103,7 @@ function buildFooter(navigate: (id: string | null) => void): HTMLElement {
       "div",
       { class: "footer-links" },
       allToolsBtn,
+      guidesLink,
       whyBtn,
       linkBtn("GitHub", "https://github.com/clay-good/enklayve"),
       linkBtn("Made with ♥ by Clay Good", "https://claygood.com", "footer-btn--accent"),

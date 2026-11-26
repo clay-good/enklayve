@@ -4,6 +4,7 @@ import { resolve, join, dirname, normalize } from "node:path";
 import { execFileSync } from "node:child_process";
 import { TILES, SUB_TOOLS } from "../../src/tiles/registry";
 import { toolPages } from "../../scripts/tool-pages";
+import { GUIDES } from "../../scripts/guides";
 import { ManifestSchema } from "../../src/data/schemas";
 import { ADAPTERS } from "../../scripts/refresh/adapters";
 
@@ -148,6 +149,10 @@ const CLAIMS: Claim[] = [
       /\*\*\d+\*\* in \*\*(\d+) topic hubs\*\*/g,
       /\*\*(\d+) plainly-named topic hubs\*\*/g,
       /\d+ calculators in (\d+) hubs/g,
+      // The narrative row says "areas" rather than "hubs", which is the same
+      // number in the reader's words. The generic sweep below cannot see it:
+      // its pattern wants the digits next to the noun and these are bolded.
+      /named warning for each of the \*\*(\d+)\*\* areas/g,
     ],
   },
   {
@@ -177,6 +182,15 @@ const CLAIMS: Claim[] = [
     what: "crawlable tool pages",
     value: toolPages().length,
     patterns: [/all (\d+) pages are reachable/g],
+  },
+  {
+    // Added 2026-11-26 with the guides themselves. A number in this table that
+    // nothing reads back out of the code is the exact failure the paragraph
+    // above this table describes, and writing one unguarded on the day the
+    // feature lands is how every stale figure here got written.
+    what: "guides",
+    value: GUIDES.length,
+    patterns: [/\*\*(\d+)\*\* guides arguing/g],
   },
   {
     what: "test files",

@@ -30,6 +30,16 @@ export interface HubNarrative {
   order: { step: string; tool: string }[];
   /** The mistake this area invites, named plainly. */
   watchOut: string;
+  /**
+   * The guide that argues this area's case at length, where one exists.
+   *
+   * The slug and the label are both here rather than imported, because
+   * `scripts/guides.ts` is a build module that renders HTML and pulls the whole
+   * page shell in with it. A test holds both against the real guide list, so the
+   * label cannot drift from the guide's own title and the slug cannot outlive
+   * the page it names.
+   */
+  guide?: { slug: string; label: string };
 }
 
 export const HUB_NARRATIVE: Record<string, HubNarrative> = {
@@ -51,6 +61,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "A marginal rate is not an average rate. Moving into a higher bracket taxes only the dollars above the line, never the ones underneath it, so a raise cannot leave you with less. That myth has talked people out of promotions, and it is simply arithmetic that nobody showed them.",
+    guide: { slug: "money-order", label: "What to do with your money, in order" },
   },
 
   "self-employed": {
@@ -71,6 +82,10 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "A contract rate is not a salary. Subtract the employer payroll tax you now cover yourself, the health insurance nobody is subsidizing, the retirement match that no longer exists and the time off nobody pays for, and a headline rate that looked like a promotion often is not one. Translate it properly before you take it.",
+    guide: {
+      slug: "emergency-fund",
+      label: "The emergency fund is the highest-return thing you own",
+    },
   },
 
   investing: {
@@ -91,6 +106,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "Nothing here tells you what to buy, and you should be wary of anything that does. The one cost worth obsessing over is the fee, because a fund's expense compounds exactly the way its return does, only against you. Over a working life that difference is measured in years of retirement.",
+    guide: { slug: "index-funds", label: "The fee is the only part you control" },
   },
 
   retirement: {
@@ -115,6 +131,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "Claiming Social Security early is not automatically a mistake. It is a break-even bet on how long you live and whether you need the money now, and for someone in poor health, out of work, or watching a spouse's benefit, taking it early is frequently the right answer. The break-even is yours to compute, not the internet's to assert.",
+    guide: { slug: "money-order", label: "What to do with your money, in order" },
   },
 
   "medicare-later-life": {
@@ -155,6 +172,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "Credit cards are not the problem. A carried balance is. Paid in full every month, a card is a free short-term loan with fraud protection and a rebate attached; carried month to month, it is one of the most expensive loans available to a private person. Nothing about the card changes between those two sentences. Only the balance does, and advice that cannot tell them apart will cost a disciplined person real money in forfeited protection and rewards.",
+    guide: { slug: "credit-cards", label: "Credit cards are not the problem" },
   },
 
   "budget-cashflow": {
@@ -175,6 +193,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "The fifty, thirty, twenty split is a teaching tool, not a law. In an expensive city, needs alone can take nearly all of it, and that is a fact about rent rather than a personal failing. Use the split to see where the money goes, then set targets that fit the life you actually live.",
+    guide: { slug: "anti-budget", label: "The anti-budget" },
   },
 
   "home-purchases": {
@@ -195,6 +214,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "Renting is not throwing money away. Count the transaction costs on both ends, the maintenance, the property tax, the insurance and the return your down payment would have earned invested, and for a stay of a few years renting wins in a great many markets. It is also not automatically better. The answer turns on your city, your rate and how long you stay, which is precisely why this is a calculator and not a slogan.",
+    guide: { slug: "rent-vs-buy", label: "Renting is not throwing money away" },
   },
 
   protection: {
@@ -255,6 +275,7 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "A combined rate can swallow more than the raise itself, and these tools show it that way rather than tidying it up. That is a description of how the programs interact, not an argument against working: a cliff is usually a step you can plan around, or step well clear of, once somebody shows you where it is.",
+    guide: { slug: "money-order", label: "What to do with your money, in order" },
   },
 
   "when-money-is-tight": {
@@ -279,6 +300,10 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "Hospital financial assistance is an obligation nonprofit hospitals carry, not a favor they do you, and most people who qualify never ask. Ask before you pay, ask in writing, and ask even if a bill has already gone to collections, because many policies reach backward.",
+    guide: {
+      slug: "emergency-fund",
+      label: "The emergency fund is the highest-return thing you own",
+    },
   },
 
   "where-you-stand": {
@@ -295,5 +320,9 @@ export const HUB_NARRATIVE: Record<string, HubNarrative> = {
     ],
     watchOut:
       "An emergency fund is not idle money doing nothing. It is what keeps a layoff from becoming credit card debt at a punishing rate, which quietly makes it one of the highest-return things most households own, however unimpressive the interest looks next to the market.",
+    guide: {
+      slug: "emergency-fund",
+      label: "The emergency fund is the highest-return thing you own",
+    },
   },
 };

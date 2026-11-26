@@ -291,5 +291,21 @@ function hubStory(
       el("strong", { text: "Worth knowing. " }),
       narrative.watchOut,
     ),
+    // A real navigation to a static page the build emits, in the same tab,
+    // because it is ours. The warning above states the position; the guide
+    // argues it, which is the difference between a stance and an assertion.
+    ...(narrative.guide
+      ? [
+          el(
+            "p",
+            { class: "hub-story__more" },
+            el(
+              "a",
+              { href: `/guides/${narrative.guide.slug}` },
+              `Read the guide: ${narrative.guide.label} →`,
+            ),
+          ),
+        ]
+      : []),
   );
 }

@@ -17,6 +17,7 @@ import {
   STATES_INDEX_URL,
 } from "../../scripts/state-pages";
 import { guidePages, GUIDES } from "../../scripts/guides";
+import { HUB_NARRATIVE } from "../../src/tiles/hubNarrative";
 import { TAX_YEAR } from "../../scripts/shards";
 import { US_STATES } from "../../src/data/usStates";
 import { ANTI_BUDGET_SECTIONS } from "../../src/ui/guideCopy";
@@ -427,6 +428,65 @@ describe("tool page titles carry the search", () => {
     // And the way back up to the area's order, which is the whole reason a
     // crawl page is part of a site rather than an orphan.
     expect(html).toContain(`href="/${"tools/paycheck-taxes"}"`);
+  });
+
+  /**
+   * A guide's "Use:" line is a list of tool ids, filtered through the registry
+   * before rendering, so a renamed or retired calculator does not break the
+   * page. It vanishes from it instead, which is worse: the step keeps its
+   * argument and quietly loses the tool that lets the reader act on it, and
+   * nothing anywhere says so. Freedom Date was exactly this, listed in the
+   * money-order guide until it was retired out from under it.
+   */
+  /**
+   * A hub's story names a guide by slug and by label, because the shell cannot
+   * import the build module that holds the real titles without pulling a whole
+   * HTML renderer in with it. Two copies of a string is two strings that can
+   * disagree, so the disagreement is a build failure: a renamed guide, a
+   * retired one, or a label edited in one place and not the other.
+   */
+  it("points every hub story at a guide that exists, by its real title", () => {
+    const bySlug = new Map(GUIDES.map((g) => [g.slug, g.title] as const));
+    const wrong: string[] = [];
+    for (const [hubId, narrative] of Object.entries(HUB_NARRATIVE)) {
+      const link = narrative.guide;
+      if (!link) continue;
+      if (!bySlug.has(link.slug)) {
+        wrong.push(`${hubId} → /guides/${link.slug} does not exist`);
+      } else if (bySlug.get(link.slug) !== link.label) {
+        wrong.push(
+          `${hubId} calls /guides/${link.slug} "${link.label}", the guide calls itself ` +
+            `"${bySlug.get(link.slug)!}"`,
+        );
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("links only calculators that exist from every guide step", () => {
+    const ids = new Set(SUB_TOOLS.map(({ tile }) => tile.id));
+    const broken: string[] = [];
+    for (const guide of GUIDES) {
+      for (const step of guide.steps) {
+        for (const tool of step.tools) {
+          if (!ids.has(tool)) broken.push(`${guide.slug} → ${tool}`);
+        }
+      }
+    }
+    expect(
+      broken,
+      "a guide step names a calculator that is not in the registry, so its link is silently " +
+        "dropped and the reader is told what to do with no way to do it",
+    ).toEqual([]);
+  });
+
+  it("gives every guide a step that links at least one calculator", () => {
+    // A guide with no tools is an article. The point of these is that each
+    // claim has arithmetic behind it the reader can check.
+    const toolless = GUIDES.filter((g) => g.steps.every((s) => s.tools.length === 0)).map(
+      (g) => g.slug,
+    );
+    expect(toolless).toEqual([]);
   });
 
   it("gives every tool and hub a search name somebody chose", () => {
