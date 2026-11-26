@@ -27,7 +27,6 @@ import { mountInflation } from "../../src/tiles/inflation";
 import { mountSavingsBond } from "../../src/tiles/savingsBond";
 import { mountRmd } from "../../src/tiles/rmd";
 import { mountPeaceOfMind } from "../../src/tiles/peaceOfMind";
-import { mountFreedomDate } from "../../src/tiles/freedomDate";
 import { mountDownshift } from "../../src/tiles/downshift";
 import { mountSabbatical } from "../../src/tiles/sabbatical";
 import { loadBundledData, type BundledData } from "../../src/data/browser";
@@ -199,11 +198,6 @@ describe("accessibility (axe-core)", () => {
         name: "peace-of-mind",
         mount: mountPeaceOfMind,
         params: new URLSearchParams(),
-      },
-      {
-        name: "freedom-date",
-        mount: mountFreedomDate,
-        params: new URLSearchParams({ b: "6000", r: "22", pay: "300" }),
       },
       {
         name: "downshift",

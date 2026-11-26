@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import axe from "axe-core";
 import { mountPeaceOfMind } from "../../src/tiles/peaceOfMind";
-import { mountFreedomDate } from "../../src/tiles/freedomDate";
 import { mountDownshift } from "../../src/tiles/downshift";
 import { mountSabbatical } from "../../src/tiles/sabbatical";
 import { SituationStore } from "../../src/profile/situation";
@@ -10,8 +9,16 @@ import type { TileContext } from "../../src/tiles/types";
 /**
  * Safe Harbor (BUILD-SPEC.md §5). The Peace of Mind dashboard consolidates the
  * cushion, runway, net worth, and Enough Number readings from shared inputs;
- * Freedom Date answers the debt-payoff question. Both read Your Situation, are
- * deep-linkable, and follow the §5.3 tone rules.
+ * Downshift Point and the Sabbatical Planner answer the two questions that
+ * follow from them. Each reads Your Situation, is deep-linkable, and follows
+ * the §5.3 tone rules.
+ *
+ * Freedom Date's block was here until 2026-11-26, when the tile was retired:
+ * the Debt Freedom Planner computed the same payoff date from the same engine
+ * helper, and a list of one debt is a list. Nothing covered here went with it —
+ * the Planner's own "reads debts from My Situation" case is in
+ * expansionTiles.test.ts, and `debtPayoff`'s sub-interest null is held by the
+ * golden corpus and the property sweep.
  */
 function mount(
   mountFn: (ctx: TileContext) => void,
@@ -178,52 +185,6 @@ describe("Peace of Mind dashboard", () => {
     const results = await axe.run(root, { rules: { "color-contrast": { enabled: false } } });
     expect(results.violations.map((v) => v.id).join(", ")).toBe("");
   }, 30000);
-});
-
-describe("Freedom Date tile", () => {
-  it("shows the payoff timeline with interest and a freedom date", () => {
-    const { root } = mount(
-      mountFreedomDate,
-      new URLSearchParams({ b: "6000", r: "22", pay: "300" }),
-    );
-    const labels = texts(root, ".bd-label");
-    expect(labels).toContain("Freedom date");
-    expect(labels).toContain("Total interest paid");
-    expect(root.querySelector(".result-card")).not.toBeNull();
-  });
-
-  it("warns (not silently) when the payment can't cover the interest", () => {
-    const { root } = mount(
-      mountFreedomDate,
-      new URLSearchParams({ b: "10000", r: "18", pay: "150" }),
-    );
-    expect(root.querySelector(".verify-banner")?.textContent).toContain("never falls");
-    expect(root.querySelector(".result-card")).toBeNull();
-  });
-
-  it("defaults the balance and a weighted rate from Your Situation debts", () => {
-    const profile = new SituationStore();
-    profile.set("debts", [
-      { name: "Card", balance: 5000, ratePct: 20 },
-      { name: "Loan", balance: 5000, ratePct: 10 },
-    ]);
-    const { root } = mount(mountFreedomDate, new URLSearchParams(), profile);
-    expect(root.querySelector<HTMLInputElement>('input[name="b"]')?.value).toBe("10000");
-    // Balance-weighted: (5000·20 + 5000·10) / 10000 = 15.
-    expect(root.querySelector<HTMLInputElement>('input[name="r"]')?.value).toBe("15");
-  });
-
-  it("celebrates calmly when there's no debt", () => {
-    const { root } = mount(mountFreedomDate, new URLSearchParams({ b: "0", r: "0", pay: "0" }));
-    expect(root.querySelector(".ph-empty")).not.toBeNull();
-  });
-
-  it("prefills a worked example and deep-links it", () => {
-    const { root, lastParams } = mount(mountFreedomDate, new URLSearchParams());
-    clickExample(root);
-    expect(root.querySelector<HTMLInputElement>('input[name="b"]')?.value).toBe("6000");
-    expect(lastParams()?.get("pay")).toBe("300");
-  });
 });
 
 describe("Downshift Point tile", () => {

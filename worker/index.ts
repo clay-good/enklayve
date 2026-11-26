@@ -138,9 +138,48 @@ function isSpaFallbackForAsset(pathname: string, response: Response): boolean {
   return ext !== "html";
 }
 
+/**
+ * Pages that existed, were indexed, and have been retired into another page.
+ *
+ * A retired tool page cannot simply stop being built. `not_found_handling =
+ * "single-page-application"` means an extensionless path with no file behind it
+ * is answered with the app shell at `200` — which to a crawler is a soft 404:
+ * the URL still works, still indexes, and now shows the home page instead of
+ * the calculator it was ranked for. A reader who followed a bookmark gets the
+ * same silent wrong answer.
+ *
+ * So each one names its successor and says so with a 301, which is the status
+ * that tells a search engine to move the URL's accumulated signals rather than
+ * drop them. Keys are the extensionless form the host serves and the `.html`
+ * file the build used to emit, because both were reachable.
+ */
+const RETIRED_PAGES: Record<string, string> = {
+  // 2026-11-26: the Debt Freedom Planner computes the same payoff date from the
+  // same `debtPayoff` helper, and one debt is a list of one. Two doors to one
+  // answer, in one hub.
+  "/tools/freedom-date": "/tools/debt-freedom",
+  "/tools/freedom-date.html": "/tools/debt-freedom",
+};
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    const movedTo = RETIRED_PAGES[url.pathname];
+    if (movedTo) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          ...securityHeaders(url.pathname),
+          Location: new URL(movedTo, url.origin).toString(),
+          // A permanent redirect is permanent for the crawler, not for the
+          // browser cache: these are our own routing decisions and we may well
+          // revise one, so nothing pins it on a device for a year.
+          "Cache-Control": "no-cache",
+        },
+      });
+    }
+
     const assetResponse = await env.ASSETS.fetch(request);
 
     if (isSpaFallbackForAsset(url.pathname, assetResponse)) {

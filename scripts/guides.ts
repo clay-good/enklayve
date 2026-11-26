@@ -77,7 +77,7 @@ export const GUIDES: Guide[] = [
       {
         heading: "3. High-interest debt, fast",
         body: "Clearing a 24% card is a guaranteed 24% raise, which no market promises. Pay the minimums on everything, then throw every spare dollar at the highest rate until it is gone.",
-        tools: ["debt-freedom", "balance-transfer", "freedom-date"],
+        tools: ["debt-freedom", "balance-transfer"],
       },
       {
         heading: "4. Six months of expenses",

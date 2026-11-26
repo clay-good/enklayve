@@ -82,7 +82,6 @@ import { medicaidTile } from "./medicaid";
 import { fafsaSaiTile } from "./fafsaSai";
 import { pellTile } from "./pell";
 import { peaceOfMindTile } from "./peaceOfMind";
-import { freedomDateTile } from "./freedomDate";
 import { debtFreedomTile } from "./debtFreedom";
 import { downshiftTile } from "./downshift";
 import { sabbaticalTile } from "./sabbatical";
@@ -198,7 +197,6 @@ const HUB_CONFIGS: HubConfig[] = [
       refinanceTile,
       autoLoanTile,
       balanceTransferTile,
-      freedomDateTile,
       studentLoanPaymentTile,
     ],
   },

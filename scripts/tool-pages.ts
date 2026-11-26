@@ -111,14 +111,6 @@ const SEARCH_NAMES: Record<string, string> = {
   refinance: "Refinance Break-Even Calculator",
   "auto-loan": "Auto Loan Calculator",
   "balance-transfer": "Balance Transfer Calculator",
-  // The Planner's twin, kept apart by the search it answers rather than by the
-  // name it wears. Both compute a payoff date and the Planner subsumes it
-  // feature for feature, so what justifies two pages is that "debt payoff
-  // calculator" and "debt-free date calculator" are two different queries: one
-  // wants a strategy to compare, the other wants a date. The in-app pair is
-  // still arguably one tool too many, and docs/specs/SPEC.md §5.2 records the
-  // decision to keep it standalone.
-  "freedom-date": "Debt-Free Date Calculator",
   "student-loan-payment": "Student Loan Payment Calculator",
 
   // --- Budgeting & Cash Flow ---

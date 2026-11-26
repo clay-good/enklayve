@@ -205,3 +205,52 @@ describe("a sub-resource the asset server could not find", () => {
     expect((await get("/assets/gone.js", missing)).headers.get("X-Frame-Options")).toBe("DENY");
   });
 });
+
+/**
+ * A retired page has to say it moved.
+ *
+ * `not_found_handling = "single-page-application"` answers an extensionless path
+ * with no file behind it by serving the app shell at 200, which is correct for
+ * `/#/take-home` and wrong for a URL that used to be a calculator. To a crawler
+ * that is a soft 404: the URL keeps indexing and now shows the home page under
+ * the title it was ranked for, and a reader following a bookmark gets the same
+ * silent wrong answer rather than the tool that replaced it.
+ *
+ * These assertions are about the contract, not the one entry: the redirect must
+ * come before the asset fetch (otherwise the shell wins), must be a 301 so the
+ * ranking signals move, and must still carry the security headers, because a
+ * redirect is a response.
+ */
+describe("retired pages redirect instead of soft-404ing into the shell", () => {
+  it("301s a retired tool page to the tool that replaced it", async () => {
+    const res = await get("/tools/freedom-date");
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("https://enklayve.com/tools/debt-freedom");
+  });
+
+  it("redirects the .html form the build used to emit, which was reachable too", async () => {
+    const res = await get("/tools/freedom-date.html");
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("https://enklayve.com/tools/debt-freedom");
+  });
+
+  it("answers before the asset server, so the shell cannot win the URL", async () => {
+    // A mock that would hand back a 200 shell for anything, which is exactly
+    // what production does for an extensionless miss.
+    const res = await get("/tools/freedom-date", mockEnv("<!doctype html><title>home</title>"));
+    expect(res.status).toBe(301);
+    expect(await res.text()).toBe("");
+  });
+
+  it("carries the security headers, and is not cached on the device", async () => {
+    const res = await get("/tools/freedom-date");
+    expect(res.headers.get("Content-Security-Policy")).toContain("connect-src 'none'");
+    expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Cache-Control")).toBe("no-cache");
+  });
+
+  it("leaves a live tool page alone", async () => {
+    expect((await get("/tools/debt-freedom")).status).toBe(200);
+  });
+});

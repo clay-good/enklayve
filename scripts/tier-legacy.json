@@ -14,7 +14,8 @@
     "",
     "2026-10-19: home-purchases left the list the day it was written, when When PMI Ends (tier 1) joined the hub and the hub took its tier.",
     "2026-10-19: retirement left too, when Cashing Out a 401(k) (tier 2) joined the hub.",
-    "2026-10-19: paycheck-taxes left as well, when Married: Jointly or Separately? (tier 1) joined it."
+    "2026-10-19: paycheck-taxes left as well, when Married: Jointly or Separately? (tier 1) joined it.",
+    "2026-11-26: freedom-date left the list by leaving the catalog. The Debt Freedom Planner computed the same payoff date from the same engine, so the pair was one tool twice; /tools/freedom-date now redirects to it."
   ],
   "untiered": [
     "aca-ptc",
@@ -40,7 +41,6 @@
     "fafsa-sai",
     "federal-income-tax",
     "fpl",
-    "freedom-date",
     "freelance-rate",
     "gift-tax",
     "health-plan",
