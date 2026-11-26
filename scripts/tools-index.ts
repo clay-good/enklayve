@@ -13,6 +13,7 @@
  * afford to say everything.
  */
 import { TILES, SUB_TOOLS } from "../src/tiles/registry";
+import { HUB_NARRATIVE } from "../src/tiles/hubNarrative";
 import { SITE_ORIGIN } from "./sitemap";
 import { CATALOG_SUMMARY } from "../src/ui/seo";
 
@@ -69,6 +70,7 @@ export const PAGE_STYLE = `
       h2 a { color: #5b21b6; }
       p.lede { color: #5b5570; margin-top: 0; font-size: 1.05rem; }
       p.hubdesc { color: #5b5570; margin: 0 0 0.5rem; font-size: 0.95rem; }
+      p.hublede { margin: 0 0 0.6rem; line-height: 1.6; }
       a { color: #6d28d9; font-weight: 600; text-decoration: none; }
       a:hover { text-decoration: underline; }
       nav { margin-bottom: 1.25rem; }
@@ -121,6 +123,13 @@ export function renderToolsIndex(): string {
       `        <h2><a href="/tools/${encodeURIComponent(hub.id)}">${escapeHtml(hub.title)}</a></h2>\n` +
       `        <p class="hubdesc">${escapeHtml(hub.description)} ` +
       `<a href="/#/${encodeURIComponent(hub.id)}">Open ${escapeHtml(hub.title)} →</a></p>\n` +
+      // What the area is actually for, one sentence, so this reads as a guide to
+      // the catalog rather than a list of eighty-four names. The order to work
+      // through and the warning stay on the hub's own page: a listing page that
+      // reprints the whole story is thirteen duplicates of it.
+      (HUB_NARRATIVE[hub.id]
+        ? `        <p class="hublede">${escapeHtml(HUB_NARRATIVE[hub.id]!.lede)}</p>\n`
+        : "") +
       `        <ul class="tools">\n${items}\n        </ul>\n` +
       `      </section>`
     );

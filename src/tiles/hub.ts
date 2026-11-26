@@ -18,6 +18,7 @@ import { el, clear } from "../ui/dom";
 import { tileHowResources } from "../ui/explainer";
 import type { Pillar, TileContext, TileDefinition } from "./types";
 import { hubIdForTool } from "./registry";
+import type { HubNarrative } from "./hubNarrative";
 
 export interface HubConfig {
   id: string;
@@ -174,28 +175,121 @@ function mountHub(ctx: TileContext, config: HubConfig, fallback: string): void {
     syncSegments();
   }
 
+  /**
+   * Switch the hub to one of its calculators.
+   *
+   * Lifted out of the segmented button's handler when the story's numbered steps
+   * became a second way in. A step that merely *named* a calculator would be a
+   * worse plan than the segmented control above it; a step that opens the thing
+   * it describes is the plan.
+   */
+  function switchTo(toolId: string): void {
+    if (activeId === toolId) return;
+    activeId = toolId;
+    // A clean slate so the previous sub-tool's URL keys don't bleed in.
+    currentParams = new URLSearchParams({ [HUB_TOOL_KEY]: activeId });
+    ctx.setParams(currentParams);
+    renderTool();
+    subContainer.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
   for (const tool of tools) {
     const btn = el("button", {
       type: "button",
       class: "segmented__btn",
       text: tool.title,
       attrs: { "aria-pressed": tool.id === activeId ? "true" : "false" },
-      on: {
-        click: () => {
-          if (activeId === tool.id) return;
-          activeId = tool.id;
-          // A clean slate so the previous sub-tool's URL keys don't bleed in.
-          currentParams = new URLSearchParams({ [HUB_TOOL_KEY]: activeId });
-          ctx.setParams(currentParams);
-          renderTool();
-        },
-      },
+      on: { click: () => switchTo(tool.id) },
     });
     btn.dataset.tool = tool.id;
     if (tool.id === activeId) btn.classList.add("is-active");
     seg.append(btn);
   }
 
-  ctx.root.append(seg, subContainer, explainerHost);
+  /**
+   * The area's story loads with the hub rather than with the shell.
+   *
+   * Thirteen of these is 4.8 kB gzipped of prose, and the precached shell is
+   * what every first visit pays for and what offline requires — including the
+   * visit of a reader who never opens a hub at all. So it follows the rule the
+   * on-demand tools and their "how" blocks already follow (SPEC-5 §7.5): the
+   * text arrives with the view that shows it, and the build imports the same
+   * module statically for the crawlable page, where it costs nothing.
+   *
+   * The host is appended at mount and the lede reserves its own height, so the
+   * paragraph fades in where the space already was instead of pushing the
+   * calculator down the page. Offline, before this hub has ever been opened,
+   * the story is simply absent and the calculator is not.
+   */
+  const storyHost = el("div", { class: "hub-story-host" });
+  void import("./hubNarrative")
+    .then(({ HUB_NARRATIVE }) => {
+      const story = hubStory(HUB_NARRATIVE[id], tools, switchTo);
+      if (story) storyHost.replaceChildren(story);
+      storyHost.classList.add("is-loaded");
+    })
+    .catch(() => {
+      // Prose is not the product. A chunk that fails to arrive leaves the
+      // calculator working and the reserved space collapsed.
+      storyHost.classList.add("is-loaded");
+    });
+
+  ctx.root.append(storyHost, seg, subContainer, explainerHost);
   renderTool();
+}
+
+/**
+ * The area's opening: what it is for, the order to work through it in, and the
+ * mistake it invites (src/tiles/hubNarrative.ts).
+ *
+ * Above the segmented control rather than below it, because it is the thing a
+ * reader needs before choosing, and a reader who already knows which calculator
+ * they came for scrolls straight past a short paragraph without resentment.
+ *
+ * A step whose calculator is not in this hub is dropped rather than rendered
+ * dead. That can only happen if a tool is renamed or retired out from under the
+ * narrative, which a test catches at build time; this is the belt to that
+ * braces, so a stale step cannot ship as a button that does nothing.
+ */
+function hubStory(
+  narrative: HubNarrative | undefined,
+  tools: TileDefinition[],
+  switchTo: (toolId: string) => void,
+): HTMLElement | null {
+  if (!narrative) return null;
+  const has = (toolId: string): boolean => tools.some((t) => t.id === toolId);
+  const steps = narrative.order.filter((s) => has(s.tool));
+
+  return el(
+    "section",
+    { class: "hub-story" },
+    el("p", { class: "hub-story__lede", text: narrative.lede }),
+    ...(steps.length > 0
+      ? [
+          el("h3", { class: "hub-story__heading", text: "Where to start" }),
+          el(
+            "ol",
+            { class: "hub-story__order" },
+            ...steps.map((s) =>
+              el(
+                "li",
+                {},
+                el("button", {
+                  type: "button",
+                  class: "hub-story__step",
+                  text: s.step,
+                  on: { click: () => switchTo(s.tool) },
+                }),
+              ),
+            ),
+          ),
+        ]
+      : []),
+    el(
+      "p",
+      { class: "hub-story__watch" },
+      el("strong", { text: "Worth knowing. " }),
+      narrative.watchOut,
+    ),
+  );
 }

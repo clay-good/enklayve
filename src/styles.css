@@ -2666,6 +2666,80 @@ body {
 }
 
 /* --- Explainers: "How this works" + resources (warm, helpful, US-only) --- */
+/* --- The hub's story: what the area is for, the order, and the trap ---------
+ * Sits above the segmented control, because it is what a reader needs before
+ * choosing a calculator. Each numbered step is a button that opens the tool it
+ * describes, so the list is a plan rather than a menu of names.
+ */
+/* The story arrives with the hub's own chunk rather than with the shell, so the
+   host reserves roughly the height of the lede it is about to hold. The reserve
+   is released once the text lands (or once the load fails), because the real
+   block is taller and should size itself. A min-height is the honest fix for a
+   late insert above the fold: the alternative is a paragraph that pushes the
+   calculator down the page a beat after the reader starts reading it. */
+.hub-story-host {
+  min-height: 4.5rem;
+}
+.hub-story-host.is-loaded {
+  min-height: 0;
+}
+.hub-story {
+  margin: 0 0 1.25rem;
+}
+.hub-story__lede {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.hub-story__heading {
+  margin: 1.1rem 0 0.3rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--enk-text-muted);
+}
+.hub-story__order {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.hub-story__order li::marker {
+  color: var(--enk-primary);
+  font-weight: 700;
+}
+/* A step reads as prose and behaves as a link: the sentence is the target, so
+   the whole of it is the hit area rather than a trailing "open this" tacked on
+   the end. */
+.hub-story__step {
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0.1rem 0;
+  margin: 0;
+  cursor: pointer;
+  color: var(--enk-text);
+  line-height: 1.55;
+  border-bottom: 1px solid transparent;
+}
+.hub-story__step:hover {
+  color: var(--enk-primary-strong);
+  border-bottom-color: color-mix(in srgb, var(--enk-primary) 45%, transparent);
+}
+.hub-story__watch {
+  margin: 1.1rem 0 0;
+  padding: 0.8rem 1rem;
+  background: var(--enk-surface-2);
+  border-radius: var(--enk-radius);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.hub-story__watch strong {
+  color: var(--enk-primary-strong);
+}
+
 /* --- Hub segmented control: switch calculators within one topic tile -------- */
 .segmented {
   display: flex;

@@ -14,6 +14,8 @@
  * out, exactly as the live app does — so the privacy promise is intact.
  */
 import { TILES, SUB_TOOLS } from "../src/tiles/registry";
+import { HUB_NARRATIVE } from "../src/tiles/hubNarrative";
+import { TOOL_NARRATIVE } from "./tool-narrative";
 import type { TileDefinition } from "../src/tiles/types";
 import { escapeHtml, PAGE_STYLE, breadcrumb, INDEX_PAGE_URL } from "./tools-index";
 import { SITE_ORIGIN } from "./sitemap";
@@ -231,6 +233,17 @@ const EXTRA_STYLE = `
       }
       .open:hover { background: #5b21b6; text-decoration: none; }
       .covers { color: #5b5570; font-size: 0.9rem; margin: 0.25rem 0 0; }
+      .story-lede { margin: 1rem 0 0; }
+      .story-path { margin: 0.5rem 0 0; color: #5b5570; font-size: 0.9rem; }
+      .story-order { padding-left: 1.3rem; margin: 0.4rem 0 0; }
+      .story-order li { padding: 0.3rem 0; }
+      .story-watch {
+        margin: 1rem 0 0;
+        padding: 0.8rem 1rem;
+        background: #f3effe;
+        border-radius: 10px;
+        color: #3f3a52;
+      }
       ul.plain { padding-left: 1.1rem; }
       ul.plain li { padding: 0.2rem 0; }
       @media (max-width: 480px) {
@@ -255,6 +268,63 @@ function linkList(items: { id: string; note?: string }[]): string {
 
 function section(heading: string, body: string): string {
   return body ? `    <h2>${heading}</h2>\n${body}\n` : "";
+}
+
+/**
+ * A hub page's story: the point of the area, the order to work through it in,
+ * and the mistake it invites (src/tiles/hubNarrative.ts).
+ *
+ * The same three strings the in-app hub view renders, so the page a search
+ * engine indexes and the page a reader uses cannot argue. It matters more here
+ * than in the app, in fact: somebody arriving from a search has no idea what
+ * else this site holds, and an ordered list of real links to the calculators
+ * either side of the one they landed on is the difference between a page and a
+ * site.
+ *
+ * Steps whose tool is not hosted here are dropped, the same belt-and-braces as
+ * the app's, so a retired calculator cannot leave a link to a page that is gone.
+ */
+function hubStory(tileId: string): string {
+  const narrative = HUB_NARRATIVE[tileId];
+  if (!narrative) return "";
+  const hosted = new Set(SUB_TOOLS.filter((s) => s.hubId === tileId).map(({ tile }) => tile.id));
+  const steps = narrative.order
+    .filter((s) => hosted.has(s.tool) && TITLE_BY_ID.has(s.tool))
+    .map(
+      (s) =>
+        `        <li>${escapeHtml(s.step)} ` +
+        `<a href="/${toolPageUrl(s.tool)}">${escapeHtml(TITLE_BY_ID.get(s.tool)!)}</a></li>`,
+    )
+    .join("\n");
+
+  return (
+    `    <p class="story-lede">${escapeHtml(narrative.lede)}</p>\n` +
+    (steps
+      ? `    <h2>Where to start</h2>\n    <ol class="story-order">\n${steps}\n    </ol>\n`
+      : "") +
+    `    <p class="story-watch"><strong>Worth knowing.</strong> ${escapeHtml(narrative.watchOut)}</p>\n`
+  );
+}
+
+/**
+ * A calculator page's opening: why this one matters, and the way back up to the
+ * order its area is worked through in (scripts/tool-narrative.ts).
+ *
+ * Somebody who arrives here from a search landed on one calculator out of
+ * eighty-four and has no idea the other eighty-three exist, let alone that there
+ * is a sequence they belong to. The note says why this tool is worth the next
+ * ten minutes and what the trap is; the link says which area it sits in, where
+ * the steps either side of it are listed.
+ */
+function toolStory(tileId: string, hubId: string): string {
+  const note = TOOL_NARRATIVE[tileId];
+  const hub = TITLE_BY_ID.get(hubId);
+  const path =
+    hub && HUB_NARRATIVE[hubId]
+      ? `    <p class="story-path">Part of <a href="/${toolPageUrl(hubId)}">${escapeHtml(hub)}</a>, ` +
+        `which has an order worth following.</p>\n`
+      : "";
+  return (note ? `    <p class="story-lede">${escapeHtml(note)}</p>\n` : "") + path;
 }
 
 /**
@@ -357,7 +427,7 @@ export function renderToolPage(tile: TileDefinition, hubId?: string): string {
     <nav><a href="/">← enklayve home</a> · <a href="/tools">All tools</a> · <a href="/about">Why enklayve</a></nav>
     <h1>${escapeHtml(name)}</h1>
     <p class="lede">${escapeHtml(tile.description)}</p>
-${covers}    <a class="open" href="${appUrl}">Open the ${escapeHtml(tile.title)} tool →</a>
+${covers}${hubId ? toolStory(tile.id, hubId) : hubStory(tile.id)}    <a class="open" href="${appUrl}">Open the ${escapeHtml(tile.title)} tool →</a>
 ${BY_STATE.has(tile.id) ? `    <p><a href="/states">See take-home pay and income tax brackets for every state →</a></p>\n` : ""}${section("How this works", how)}${section(
     hosted.length ? "Calculators in this area" : "Others in this area",
     hosted.length || siblings.length

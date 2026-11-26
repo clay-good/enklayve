@@ -31,6 +31,7 @@ import { renderToolsIndex, INDEX_PAGE_URL } from "../../scripts/tools-index";
 import { ABOUT_POINTS, US_RESOURCES } from "../../src/ui/aboutCopy";
 import { HOME_TITLE } from "../../src/ui/seo";
 import { TILES, SUB_TOOLS } from "../../src/tiles/registry";
+import { TOOL_NARRATIVE } from "../../scripts/tool-narrative";
 
 /** Every indexable tool page: the registered tiles (hubs + My Plan) plus each
  *  hosted sub-tool calculator. */
@@ -397,6 +398,37 @@ describe("tool page titles carry the search", () => {
    * chose. A new calculator fails here until its search name is decided, which
    * is the moment to decide it.
    */
+  /**
+   * The same rule as the search names, for the same reason: a hand-kept table
+   * keyed by tile id will stop covering the catalog the moment somebody adds a
+   * calculator and does not think of it. A page with no note loses the only part
+   * of it that answers "is this worth my time", and loses it silently, since the
+   * page still renders and still looks finished.
+   */
+  it("gives every calculator a reason it matters", () => {
+    const missing = SUB_TOOLS.map(({ tile }) => tile.id)
+      .filter((id) => !TOOL_NARRATIVE[id]?.trim())
+      .sort();
+    expect(
+      missing,
+      "add a note to TOOL_NARRATIVE in scripts/tool-narrative.ts: why does this matter, and " +
+        "what is the trap?",
+    ).toEqual([]);
+    const orphaned = Object.keys(TOOL_NARRATIVE)
+      .filter((id) => !SUB_TOOLS.some(({ tile }) => tile.id === id))
+      .sort();
+    expect(orphaned, "this calculator no longer exists; drop its note").toEqual([]);
+  });
+
+  it("puts the note on the calculator's page, above the mechanics", () => {
+    const takeHome = SUB_TOOLS.find((s) => s.tile.id === "take-home")!;
+    const html = renderToolPage(takeHome.tile, takeHome.hubId);
+    expect(html).toContain(escapeHtml(TOOL_NARRATIVE["take-home"]!));
+    // And the way back up to the area's order, which is the whole reason a
+    // crawl page is part of a site rather than an orphan.
+    expect(html).toContain(`href="/${"tools/paycheck-taxes"}"`);
+  });
+
   it("gives every tool and hub a search name somebody chose", () => {
     const missing = [...TILES.map((t) => t.id), ...SUB_TOOLS.map(({ tile }) => tile.id)].filter(
       (id) => !SEARCH_NAMED_IDS.has(id),

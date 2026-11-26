@@ -8,6 +8,7 @@ import {
   type SituationValues,
 } from "../../src/profile/situation";
 import type { TileContext, TileDefinition } from "../../src/tiles/types";
+import { HUB_NARRATIVE } from "../../src/tiles/hubNarrative";
 
 /**
  * Catalog-wide invariants (SPEC-3 §2.6 and §2.9).
@@ -811,6 +812,12 @@ describe("every hub in the catalog", () => {
       // what stops that happening again.
       const root = mount(hub, new URLSearchParams());
       document.body.append(root);
+      // The story paints on a microtask after the hub's narrative import
+      // resolves (warmed in tests/helpers/lazyTiles.setup.ts). Without this the
+      // sweep audited the hub without it and passed, which is the shape of
+      // every accessibility gap in this repo: a check that ran, found nothing,
+      // and was not looking at the thing.
+      await settleHubStory(root);
       const results = await axe.run(root, AXE_OPTIONS);
       expect(results.violations.map((v) => `${v.id}: ${v.help}`).join("\n")).toBe("");
     }, 30000);
@@ -823,4 +830,83 @@ describe("every hub in the catalog", () => {
       expect((root.textContent ?? "").trim().length).toBeGreaterThan(0);
     });
   }
+});
+
+/**
+ * Every topic area tells its story, and every step in it opens a real tool.
+ *
+ * `HUB_NARRATIVE` is hand-written prose keyed by hub id, which makes it the
+ * shape of thing this repo has been bitten by twice: a table enumerating what
+ * the registry declares, kept by hand, going quietly out of date. Two ways it
+ * can rot, so two assertions.
+ *
+ * A hub added without narrative renders with no story at all, which fails
+ * silently and looks like a design choice. And a step naming a calculator that
+ * has been renamed or retired is worse: in the app the step is dropped, so the
+ * path a reader is given is quietly shorter than the one that was written, and
+ * nothing anywhere says so. Both are derived from the registry here rather than
+ * listed, so neither can drift.
+ */
+/**
+ * Wait for a mounted hub's story to paint, and prove it did.
+ *
+ * Returning a boolean rather than just awaiting is deliberate: a helper that
+ * silently waits for something that never arrives is how the gap below got
+ * here in the first place.
+ */
+async function settleHubStory(root: HTMLElement): Promise<boolean> {
+  for (let i = 0; i < 10 && !root.querySelector(".hub-story"); i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  return !!root.querySelector(".hub-story");
+}
+
+describe("every hub carries its story", () => {
+  it("has narrative for each hub, and no narrative for a hub that is gone", () => {
+    const hubIds = new Set(TILES.map((t) => t.id));
+    const missing = [...hubIds].filter((id) => !HUB_NARRATIVE[id]).sort();
+    expect(missing, "write a lede, an order and a watchOut in src/tiles/hubNarrative.ts").toEqual(
+      [],
+    );
+    const orphaned = Object.keys(HUB_NARRATIVE)
+      .filter((id) => !hubIds.has(id))
+      .sort();
+    expect(orphaned, "this hub no longer exists; drop its narrative").toEqual([]);
+  });
+
+  it("names only calculators the hub actually hosts", () => {
+    const broken: string[] = [];
+    for (const hub of TILES) {
+      const hosted = new Set(
+        SUB_TOOLS.filter((s) => s.hubId === hub.id).map(({ tile }) => tile.id),
+      );
+      for (const { tool } of HUB_NARRATIVE[hub.id]?.order ?? []) {
+        if (!hosted.has(tool)) broken.push(`${hub.id} → ${tool}`);
+      }
+    }
+    expect(
+      broken,
+      "a step points at a calculator this hub does not host, so the app drops it and the " +
+        "reader is handed a shorter path than the one written",
+    ).toEqual([]);
+  });
+
+  it("is in the DOM the axe sweep reads, not merely in the module", async () => {
+    // The hub sweep above awaits `settleHubStory` before running axe. This is
+    // the check that the awaiting works: if the story stops painting, the sweep
+    // would go back to auditing a hub without it and reporting a clean result.
+    const hub = TILES.find((t) => t.id === "debt")!;
+    const root = mount(hub, new URLSearchParams());
+    expect(await settleHubStory(root)).toBe(true);
+    expect(root.querySelectorAll(".hub-story__step").length).toBeGreaterThan(0);
+  });
+
+  it("gives every hub a path rather than a paragraph", () => {
+    // The lede and the warning are prose and prose is the author's. The order
+    // is the feature: a hub whose story names no next step is a tagline.
+    const pathless = TILES.filter((t) => (HUB_NARRATIVE[t.id]?.order.length ?? 0) === 0)
+      .map((t) => t.id)
+      .sort();
+    expect(pathless).toEqual([]);
+  });
 });
